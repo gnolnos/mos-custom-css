@@ -100,14 +100,16 @@ into **Light theme**, Save & Apply.
 ## Where things live
 
 ```
-/boot/config/plugins/custom-css/            <- persistent, survives OS updates
+/boot/optional/plugins/custom-css/           <- persistent, survives OS updates
+    settings.json                           <- the CSS text (written by the plugin page)
+    template.json                           <- installed version / repository
+    <version>/mos-custom-css-<ver>.deb      <- release package (+ .md5)
+    <version>/functions                     <- boot hook, sourced by mos-start
+    <version>/plugin.config.js
+/boot/config/plugins/custom-css/
     assets/                                 <- your images, fonts, ...
 /var/www/mos-plugins/custom-css/            <- generated payload (never edit by hand)
     loader.js  style.css  style-dark.css  style-light.css  remoteEntry.js ...
-/boot/optional/plugins/custom-css/
-    settings.json                           <- the CSS text (written by the plugin page)
-    <version>/mos-custom-css-<ver>.deb      <- release package
-    <version>/functions                     <- boot hook, sourced by mos-start
 /usr/bin/plugins/custom-css-query           <- backend helper used by the page
 ```
 
