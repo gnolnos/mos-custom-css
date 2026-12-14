@@ -25,6 +25,13 @@
         Injects your CSS into every MOS WebUI page. The CSS is stored on the flash
         drive in <code>/boot/config/plugins/custom-css/</code> and re-rendered to the
         web root on every save and every boot.
+        <div class="mt-2">
+          Need a starting point? Ported glass themes (red, purple, blue, green — a
+          dark and a light sheet for each) live in the repo under
+          <code>examples/themes/</code>, adapted from
+          <a href="https://github.com/Wh1t3Rose/Unraid-Themes" target="_blank" rel="noopener">Wh1t3Rose/Unraid-Themes</a>:
+          <a href="https://github.com/gnolnos/mos-custom-css/tree/main/examples/themes" target="_blank" rel="noopener">browse the samples</a>.
+        </div>
       </v-card-text>
       <v-card-text v-if="error" class="pt-0">
         <v-alert type="error" variant="tonal" density="compact">{{ error }}</v-alert>
@@ -196,10 +203,30 @@ const counter = computed(() => {
 });
 
 const hint = computed(() => {
-  if (tab.value === "dark") return "Loaded only while the MOS UI runs the dark theme (html.v-theme--dark).";
-  if (tab.value === "light") return "Loaded only while the MOS UI runs the light theme (html.v-theme--light).";
+  if (tab.value === "dark") return "Loaded only while the MOS UI runs the dark theme.";
+  if (tab.value === "light") return "Loaded only while the MOS UI runs the light theme.";
   return "Loaded on every page, before the theme-specific sheet.";
 });
+
+const themeMode = () => {
+  // MOS is a Vuetify 3 SPA: the theme class sits on the app root (.v-application),
+  // not on <html>. Same order of detection as loader.js.
+  const nodes = [".v-application", "#app", "html", "body"];
+  for (const sel of nodes) {
+    const el = sel === "html" ? document.documentElement : sel === "body" ? document.body : document.querySelector(sel);
+    if (!el || !el.classList) continue;
+    if (el.classList.contains("v-theme--dark") || el.classList.contains("dark")) return "dark";
+    if (el.classList.contains("v-theme--light") || el.classList.contains("light")) return "light";
+  }
+  try {
+    const pref = localStorage.getItem("userThemePreference");
+    if (pref === "dark" || pref === "light") return pref;
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+  } catch (e) {
+    /* storage blocked */
+  }
+  return "light";
+};
 
 const placeholder = computed(() => {
   if (tab.value === "dark") return SAMPLE.dark;
@@ -341,7 +368,7 @@ const renderPreview = () => {
     el.id = PREVIEW_ID;
     document.head.appendChild(el);
   }
-  const isDark = document.documentElement.classList.contains("v-theme--dark");
+  const isDark = themeMode() === "dark";
   const themeCss = isDark ? form.css_dark : form.css_light;
   el.textContent = `${form.css || ""}\n${themeCss || ""}`;
 };
