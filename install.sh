@@ -87,4 +87,4 @@ fi
 
 python3 "$BIN" status 2>/dev/null | head -c 400 || true
 printf '\n'
-log "done - open Settings -> Custom WebUI CSS in the MOS WebUI"
+log "done - open Plugins -> Custom WebUI CSS (/plugins/custom-css) in the MOS WebUI"

@@ -22,6 +22,9 @@ An assets folder lets you serve images/fonts from the flash drive:
 curl -fsSL https://raw.githubusercontent.com/gnolnos/mos-custom-css/main/install.sh | sh
 ```
 
+Needs a published release (tag `vX.Y.Z`); until the first one exists it exits with
+`could not resolve the latest release` — use the checkout path below instead.
+
 The installer downloads the latest release `.deb`, keeps it in
 `/boot/optional/plugins/custom-css/<version>/` (so the payload can be restored after
 an OS update), installs it with `dpkg -i`, and runs the plugin's boot hook once.
