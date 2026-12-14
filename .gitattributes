@@ -1,0 +1,14 @@
+# Shell scripts and Python helpers must keep LF on every platform: they run on
+# the MOS node (Devuan), where CRLF breaks `sh`, `bash -n` and shebang handling.
+* text=auto eol=lf
+*.sh text eol=lf
+functions text eol=lf
+*.py text eol=lf
+*.vue text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.png binary
+*.jpg binary
