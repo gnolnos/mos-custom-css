@@ -16,11 +16,6 @@ An assets folder lets you serve images/fonts from the flash drive:
 
 ## Install
 
-### From MOS Hub (recommended)
-
-Add the hub repository `gnolnos/mos-hub-templates`, open **Plugins → Custom WebUI CSS → Install**,
-then use **Settings → Custom WebUI CSS**.
-
 ### Manual (from this repo)
 
 ```sh
@@ -30,6 +25,18 @@ curl -fsSL https://raw.githubusercontent.com/gnolnos/mos-custom-css/main/install
 The installer downloads the latest release `.deb`, keeps it in
 `/boot/optional/plugins/custom-css/<version>/` (so the payload can be restored after
 an OS update), installs it with `dpkg -i`, and runs the plugin's boot hook once.
+
+### From a checkout (no release needed)
+
+```sh
+./scripts/install-local.sh --yes      # as root, on the MOS node
+```
+
+### MOS Hub
+
+Not published to a hub repository yet: `hub/custom-css.json` is the entry prepared for
+`gnolnos/mos-hub-templates`, so the plugin is not discoverable from MOS Hub until it is
+added there. Use one of the two paths above.
 
 ## Where things live
 
