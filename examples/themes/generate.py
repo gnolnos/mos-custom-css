@@ -19,11 +19,12 @@ import pathlib
 
 # accent (bright)  accent_strong (deep)  page tint used by the dark sheet
 COLOURS = {
-    "green": dict(accent="#84cc16", strong="#65a30d", dark_page="#0a1009", dark_page_rgb=(10, 16, 9)),
-    "red": dict(accent="#ff6b6b", strong="#ef4444", dark_page="#1f0909", dark_page_rgb=(31, 9, 9)),
-    "purple": dict(accent="#c084fc", strong="#a855f7", dark_page="#12091f", dark_page_rgb=(18, 9, 31)),
-    "blue": dict(accent="#60a5fa", strong="#3b82f6", dark_page="#071526", dark_page_rgb=(7, 21, 38)),
+    "green": dict(accent="#84cc16", strong="#65a30d", deep="#3f6212", dark_page="#0a1009", dark_page_rgb=(10, 16, 9)),
+    "red": dict(accent="#ff6b6b", strong="#ef4444", deep="#b91c1c", dark_page="#1f0909", dark_page_rgb=(31, 9, 9)),
+    "purple": dict(accent="#c084fc", strong="#a855f7", deep="#6d28d9", dark_page="#12091f", dark_page_rgb=(18, 9, 31)),
+    "blue": dict(accent="#60a5fa", strong="#3b82f6", deep="#1d4ed8", dark_page="#071526", dark_page_rgb=(7, 21, 38)),
 }
+# "deep" is only used by the light sheets: accent text there must clear ~4.5:1 on glass.
 
 # Light sheets: a tint of the accent as the page colour, white glass on top.
 LIGHT_PAGE = {
@@ -57,11 +58,12 @@ HEADER = """/* =================================================================
   --custom-dashboard-tile-bg: {tile_bg};
   --custom-dashboard-tile-border: {tile_border};
   --custom-dashboard-tile-shadow: {tile_shadow};
-  --custom-dashboard-tile-blur: 20px;
+  --custom-dashboard-tile-blur: {blur};
 
   --custom-table-cell-bg: {cell_bg};
   --custom-table-header-bg: {header_bg};
   --custom-table-hover-bg: {hover_bg};
+  --custom-table-text: {table_text};
 
   --custom-theme-accent: {accent};
   --custom-theme-accent-strong: {strong};
@@ -107,7 +109,7 @@ body {{
 
 body,
 .v-application {{
-  background-image: var(--mos-theme-bg) !important;
+  background-image: {overlay}var(--mos-theme-bg) !important;
   background-size: cover !important;
   background-position: center center !important;
   background-repeat: no-repeat !important;
@@ -130,8 +132,8 @@ body,
   box-shadow: none !important;
   border-bottom: 1px solid var(--custom-dashboard-tile-border) !important;
   background: {bar_bg} !important;
-  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
-  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur)) {sat};
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur)) {sat};
 }}
 
 .v-app-bar .v-toolbar-title,
@@ -148,8 +150,8 @@ body,
  ******************************************************/
 .v-navigation-drawer {{
   background: {drawer_bg} !important;
-  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
-  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur)) {sat};
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur)) {sat};
   border-right: 1px solid var(--custom-dashboard-tile-border) !important;
 }}
 
@@ -178,8 +180,8 @@ body,
   border: 1px solid var(--custom-dashboard-tile-border) !important;
   border-radius: var(--custom-dashboard-tile-radius) !important;
   box-shadow: var(--custom-dashboard-tile-shadow) !important;
-  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
-  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur)) {sat};
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur)) {sat};
 }}
 
 .v-card .v-card-title {{
@@ -206,6 +208,11 @@ body,
 
 .v-data-table tbody tr {{
   background: var(--custom-table-cell-bg);
+}}
+
+.v-data-table tbody td,
+.v-data-table tbody th {{
+  color: var(--custom-table-text) !important;
 }}
 
 .v-data-table tbody tr:hover {{
@@ -296,8 +303,12 @@ def rgb(hex_colour):
 
 def build(colour, mode):
     c = COLOURS[colour]
-    accent, strong = c["accent"], c["strong"]
     dark = mode == "dark"
+    bright = c["accent"]                      # tint used for glows / active washes
+    # On light glass the bright accent is too thin for headings, so the deeper
+    # tone takes over as the visible accent; the bright one only tints.
+    accent = c["accent"] if dark else c["deep"]
+    strong = c["deep"] if not dark else c["strong"]
 
     if dark:
         page, page_rgb = c["dark_page"], c["dark_page_rgb"]
@@ -307,6 +318,9 @@ def build(colour, mode):
         hover_bg = "rgba(255, 255, 255, 0.10)"
         tile_border = "rgba(255, 255, 255, 0.16)"
         tile_shadow = "0 8px 32px rgba(0, 0, 0, 0.35)"
+        blur = "20px"
+        sat = ""
+        overlay = ""
         surface_rgb = "38, 38, 38"
         variant_rgb = "51, 51, 51"
         on_rgb = "229, 231, 235"
@@ -315,28 +329,33 @@ def build(colour, mode):
         bar_bg = f"rgba({page_rgb[0]}, {page_rgb[1]}, {page_rgb[2]}, 0.55)"
         drawer_bg = f"rgba({page_rgb[0]}, {page_rgb[1]}, {page_rgb[2]}, 0.62)"
         track_bg = f"rgba({page_rgb[0]}, {page_rgb[1]}, {page_rgb[2]}, 0.5)"
-        active_bg = f"rgba({rgb(accent)}, 0.10)"
-        glow = f"0 0 12px rgba({rgb(accent)}, 0.35)"
+        active_bg = f"rgba({rgb(bright)}, 0.10)"
+        glow = f"0 0 12px rgba({rgb(bright)}, 0.35)"
+        table_text = "#e5e7eb"
     else:
         page, page_rgb = LIGHT_PAGE[colour]
-        tile_bg = "rgba(255, 255, 255, 0.72)"
-        cell_bg = "rgba(255, 255, 255, 0.68)"
-        header_bg = "rgba(255, 255, 255, 0.85)"
-        hover_bg = "rgba(15, 23, 42, 0.06)"
-        tile_border = "rgba(15, 23, 42, 0.10)"
-        tile_shadow = "0 8px 24px rgba(15, 23, 42, 0.12)"
+        tile_bg = "rgba(255, 255, 255, 0.52)"
+        cell_bg = "rgba(255, 255, 255, 0.58)"
+        header_bg = "rgba(255, 255, 255, 0.66)"
+        hover_bg = "rgba(15, 23, 42, 0.10)"
+        tile_border = "rgba(15, 23, 42, 0.12)"
+        tile_shadow = "0 10px 30px rgba(15, 23, 42, 0.14)"
+        blur = "28px"
+        sat = "saturate(160%)"
+        overlay = "linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.55)), "
         surface_rgb = "255, 255, 255"
         variant_rgb = "241, 245, 249"
         on_rgb = "31, 41, 55"
         text = "#1f2937"
         icon = strong
-        bar_bg = "rgba(255, 255, 255, 0.78)"
-        drawer_bg = "rgba(255, 255, 255, 0.85)"
+        bar_bg = "rgba(255, 255, 255, 0.58)"
+        drawer_bg = "rgba(255, 255, 255, 0.62)"
         track_bg = "rgba(15, 23, 42, 0.08)"
-        active_bg = f"rgba({rgb(accent)}, 0.16)"
-        glow = f"0 0 12px rgba({rgb(accent)}, 0.28)"
+        active_bg = f"rgba({rgb(bright)}, 0.12)"
+        glow = f"0 0 12px rgba({rgb(bright)}, 0.28)"
+        table_text = "#1f2937"
 
-    primary, secondary = (rgb(accent), rgb(strong)) if dark else (rgb(strong), rgb(accent))
+    primary, secondary = (rgb(accent), rgb(strong)) if dark else (rgb(strong), rgb(bright))
 
     return HEADER.format(
         mode=mode,
@@ -350,8 +369,12 @@ def build(colour, mode):
         cell_bg=cell_bg,
         header_bg=header_bg,
         hover_bg=hover_bg,
+        table_text=table_text,
         tile_border=tile_border,
         tile_shadow=tile_shadow,
+        blur=blur,
+        sat=sat,
+        overlay=overlay,
         page=page,
         background_rgb=f"{page_rgb[0]}, {page_rgb[1]}, {page_rgb[2]}",
         surface_rgb=surface_rgb,
@@ -374,7 +397,8 @@ def main():
     for colour in COLOURS:
         for mode in ("dark", "light"):
             path = here / f"unraid-{colour}-{mode}.css"
-            path.write_text(build(colour, mode), encoding="utf-8")
+            with path.open("w", encoding="utf-8", newline="\n") as fh:
+                fh.write(build(colour, mode))
             written.append((path.name, len(path.read_text(encoding="utf-8"))))
     for name, size in written:
         print(f"{name:28} {size:6} bytes")

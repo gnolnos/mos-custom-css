@@ -27,6 +27,7 @@
   --custom-table-cell-bg: rgba(38, 38, 38, 0.46);
   --custom-table-header-bg: rgba(38, 38, 38, 0.66);
   --custom-table-hover-bg: rgba(255, 255, 255, 0.10);
+  --custom-table-text: #e5e7eb;
 
   --custom-theme-accent: #c084fc;
   --custom-theme-accent-strong: #a855f7;
@@ -95,8 +96,8 @@ body,
   box-shadow: none !important;
   border-bottom: 1px solid var(--custom-dashboard-tile-border) !important;
   background: rgba(18, 9, 31, 0.55) !important;
-  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
-  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur)) ;
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur)) ;
 }
 
 .v-app-bar .v-toolbar-title,
@@ -113,8 +114,8 @@ body,
  ******************************************************/
 .v-navigation-drawer {
   background: rgba(18, 9, 31, 0.62) !important;
-  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
-  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur)) ;
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur)) ;
   border-right: 1px solid var(--custom-dashboard-tile-border) !important;
 }
 
@@ -143,8 +144,8 @@ body,
   border: 1px solid var(--custom-dashboard-tile-border) !important;
   border-radius: var(--custom-dashboard-tile-radius) !important;
   box-shadow: var(--custom-dashboard-tile-shadow) !important;
-  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
-  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur)) ;
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur)) ;
 }
 
 .v-card .v-card-title {
@@ -171,6 +172,11 @@ body,
 
 .v-data-table tbody tr {
   background: var(--custom-table-cell-bg);
+}
+
+.v-data-table tbody td,
+.v-data-table tbody th {
+  color: var(--custom-table-text) !important;
 }
 
 .v-data-table tbody tr:hover {
