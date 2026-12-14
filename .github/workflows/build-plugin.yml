@@ -1,0 +1,93 @@
+name: Build MOS plugin package
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=$(date +%Y.%m.%d)-dev" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: page/package-lock.json
+
+      - name: Build plugin page
+        working-directory: page
+        env:
+          PLUGIN_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble deb tree
+        id: deb
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.ver.outputs.version }}"
+          PKG="custom-css"
+          STAGE="$GITHUB_WORKSPACE/build/stage"
+          mkdir -p "$STAGE/DEBIAN"
+          mkdir -p "$STAGE/var/www/mos-plugins/${PKG}"
+          mkdir -p "$STAGE/usr/bin/plugins"
+
+          cp -a "page/dist/${PKG}/." "$STAGE/var/www/mos-plugins/${PKG}/"
+          install -m 0755 custom-css-query.py "$STAGE/usr/bin/plugins/custom-css-query"
+
+          INSTALLED_SIZE="$(du -sk "$STAGE" | cut -f1)"
+          {
+            echo "Package: mos-${PKG}"
+            echo "Version: ${VERSION}"
+            echo "Section: admin"
+            echo "Priority: optional"
+            echo "Architecture: all"
+            echo "Depends: python3"
+            echo "Maintainer: gnolnos <gnolnos@users.noreply.github.com>"
+            echo "Installed-Size: ${INSTALLED_SIZE}"
+            echo "Description: MOS Custom WebUI CSS"
+            echo " Inject custom CSS into the MOS WebUI: one global sheet plus"
+            echo " per-theme sheets (dark / light) and a user asset folder."
+          } > "$STAGE/DEBIAN/control"
+
+          DEB="mos-${PKG}-${VERSION}-1+mos-plugin_all.deb"
+          dpkg-deb --build --root-owner-group "$STAGE" "$DEB"
+          md5sum "$DEB" | awk '{print $1}' > "${DEB}.md5"
+          echo "deb=${DEB}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mos-plugin-deb
+          path: |
+            ${{ steps.deb.outputs.deb }}
+            ${{ steps.deb.outputs.deb }}.md5
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ steps.deb.outputs.deb }}
+            ${{ steps.deb.outputs.deb }}.md5
+          generate_release_notes: true

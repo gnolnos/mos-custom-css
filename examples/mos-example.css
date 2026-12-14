@@ -1,0 +1,61 @@
+/* ------------------------------------------------------------------
+   Custom WebUI CSS - MOS example sheet
+   Paste what you like into "Global CSS" (or the theme tabs) in the
+   plugin page. Colours are RGB triplets, Vuetify 3 style.
+   ------------------------------------------------------------------ */
+
+:root {
+  /* brand colour, used by buttons, switches, links */
+  --v-theme-primary: 31, 133, 86;
+  /* slightly denser cards */
+  --v-theme-surface: 255, 255, 255;
+}
+
+html.v-theme--dark {
+  --v-theme-background: 16, 18, 20;
+  --v-theme-surface: 24, 27, 31;
+  --v-theme-primary: 62, 176, 116;
+}
+
+/* ---- layout tweaks ------------------------------------------------ */
+
+/* compact data tables */
+.v-data-table .v-data-table__td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* keep long log/config lines inside their card */
+pre,
+code,
+.v-code {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* make the top app bar a bit shorter */
+.v-app-bar.v-toolbar {
+  min-height: 56px;
+}
+
+/* ---- custom fonts / backgrounds from the assets folder ----------- */
+
+/*
+@font-face {
+  font-family: 'MyMono';
+  src: url('/_plugins/custom-css/assets/fonts/mono.woff2') format('woff2');
+  font-weight: 400;
+}
+
+body {
+  background-image: url('/_plugins/custom-css/assets/bg.jpg');
+  background-size: cover;
+  background-attachment: fixed;
+}
+*/
+
+/* ---- hide things you never use ---------------------------------- */
+
+/*
+a[href="/settings/about"] { display: none !important; }
+*/

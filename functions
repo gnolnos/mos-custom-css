@@ -1,0 +1,128 @@
+#!/bin/bash
+#
+# MOS Custom WebUI CSS - lifecycle hooks
+#
+#   mos_start / mos_start_after_services : repair and re-apply on every boot
+#   install                             : run once after "dpkg -i"
+#   uninstall                           : remove the injected <script> + web payload
+#
+# Why every boot: MOS rebuilds /var/www and /usr/bin/plugins from packages, so
+# anything this plugin puts there can be missing after an update. The CSS itself
+# lives on the flash drive (/boot/config/plugins/custom-css/) and is re-rendered
+# from settings.json - never edit the files in /var/www by hand.
+#
+# Sourced by mos-start; define functions only, run nothing at source time.
+
+PLUGIN_NAME='custom-css'
+CONF_DIR='/boot/config/plugins/custom-css'
+PLUGIN_ROOT='/boot/optional/plugins/custom-css'
+WEB_DIR='/var/www/mos-plugins/custom-css'
+BIN='/usr/bin/plugins/custom-css-query'
+
+custom_css_log() { logger -t "MOS Plugins: Custom CSS" "$*" 2>/dev/null; }
+
+custom_css_tag_dir() {
+  local d
+  d="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+  [ -n "$d" ] && printf '%s\n' "$d"
+}
+
+# Unpack the installed .deb so the rootfs payload can be rebuilt if it vanished.
+custom_css_extract_deb() {
+  local dest="$1" deb
+  [ -n "$dest" ] || return 1
+  command -v dpkg-deb >/dev/null 2>&1 || return 1
+  deb="$(ls -1 "$PLUGIN_ROOT"/*/*.deb 2>/dev/null | head -n 1)"
+  [ -n "$deb" ] || return 1
+  dpkg-deb -x "$deb" "$dest" >/dev/null 2>&1
+}
+
+custom_css_ensure_binary() {
+  [ -x "$BIN" ] && return 0
+  local tmp rc
+  tmp="$(mktemp -d /tmp/custom-css.XXXXXX)" || return 1
+  rc=1
+  if custom_css_extract_deb "$tmp"; then
+    if [ -f "$tmp/usr/bin/plugins/custom-css-query" ]; then
+      mkdir -p /usr/bin/plugins
+      cp -f "$tmp/usr/bin/plugins/custom-css-query" "$BIN" && chmod 755 "$BIN" && rc=0
+    fi
+  fi
+  rm -rf "$tmp"
+  custom_css_log "restored $BIN (rc=$rc)"
+  return $rc
+}
+
+custom_css_ensure_webroot() {
+  [ -f "$WEB_DIR/remoteEntry.js" ] && return 0
+  local tmp rc
+  tmp="$(mktemp -d /tmp/custom-css.XXXXXX)" || return 1
+  rc=1
+  if custom_css_extract_deb "$tmp"; then
+    if [ -d "$tmp/var/www/mos-plugins/custom-css" ]; then
+      mkdir -p "$WEB_DIR"
+      cp -a "$tmp/var/www/mos-plugins/custom-css/." "$WEB_DIR/" && rc=0
+    fi
+  fi
+  rm -rf "$tmp"
+  custom_css_log "restored web payload in $WEB_DIR (rc=$rc)"
+  return $rc
+}
+
+custom_css_ensure_settings() {
+  [ -f "$PLUGIN_ROOT/settings.json" ] && return 0
+  mkdir -p "$PLUGIN_ROOT"
+  if [ -x "$BIN" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$BIN" get > "$PLUGIN_ROOT/settings.json" 2>/dev/null && return 0
+  fi
+  cat > "$PLUGIN_ROOT/settings.json" <<'EOF'
+{
+  "enabled": true,
+  "css": "/* Custom CSS - applied to every page, light and dark theme */\n",
+  "css_dark": "/* Custom CSS - applied only when the dark theme is active */\n",
+  "css_light": "/* Custom CSS - applied only when the light theme is active */\n"
+}
+EOF
+}
+
+# Render settings -> CSS files, mirror assets, (re)inject the loader script.
+custom_css_apply() {
+  if [ -x "$BIN" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$BIN" apply >/dev/null 2>&1
+    return $?
+  fi
+  # Last-resort fallback: copy whatever CSS already exists on flash.
+  mkdir -p "$WEB_DIR"
+  local f
+  for f in style.css style-dark.css style-light.css; do
+    [ -f "$CONF_DIR/$f" ] && cp -f "$CONF_DIR/$f" "$WEB_DIR/$f"
+  done
+  custom_css_log "python3/$BIN unavailable - applied fallback copy only"
+  return 1
+}
+
+custom_css_boot() {
+  mkdir -p "$CONF_DIR/assets" 2>/dev/null
+  custom_css_ensure_binary
+  custom_css_ensure_webroot
+  custom_css_ensure_settings
+  custom_css_apply
+  custom_css_log "custom CSS applied from settings.json"
+  return 0
+}
+
+mos_start() { custom_css_boot; }
+
+mos_start_after_services() { custom_css_boot; }
+
+install() { custom_css_boot; }
+
+uninstall() {
+  if [ -x "$BIN" ] && command -v python3 >/dev/null 2>&1; then
+    python3 "$BIN" uninject >/dev/null 2>&1
+  fi
+  rm -rf "$WEB_DIR"
+  # User CSS on flash (/boot/config/plugins/custom-css) is deliberately kept.
+  custom_css_log "uninstalled - custom CSS files kept in $CONF_DIR"
+  return 0
+}

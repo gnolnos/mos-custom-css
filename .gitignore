@@ -1,0 +1,8 @@
+node_modules/
+page/dist/
+build/
+tests/site/
+*.deb
+*.deb.md5
+__pycache__/
+.DS_Store

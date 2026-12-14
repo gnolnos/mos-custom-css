@@ -1,0 +1,13 @@
+{
+  "name": "custom-css",
+  "displayName": "Custom WebUI CSS",
+  "version": "0.1.0",
+  "tag": "0.1.0",
+  "repository": "https://github.com/gnolnos/mos-custom-css",
+  "driver": false,
+  "settings": true,
+  "icon": "https://raw.githubusercontent.com/gnolnos/mos-custom-css/main/page/assets/icon.svg",
+  "author": "gnolnos",
+  "support": "https://github.com/gnolnos/mos-custom-css/issues",
+  "homepage": "https://github.com/gnolnos/mos-custom-css"
+}

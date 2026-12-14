@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "css": "/* Global CSS - applies to every page, light and dark theme */\n:root {\n  /* Vuetify theme colours are RGB triplets, no rgb() wrapper */\n  /* --v-theme-primary: 31, 133, 86; */\n}\n",
+  "css_dark": "/* Dark theme only (html.v-theme--dark) */\nhtml.v-theme--dark {\n  /* --v-theme-background: 16, 18, 20; */\n}\n",
+  "css_light": "/* Light theme only (html.v-theme--light) */\n"
+}
