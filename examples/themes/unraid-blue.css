@@ -1,0 +1,257 @@
+/* =====================================================================
+   Unraid-Themes → MOS: Vuetify mapping layer (proof of concept)
+   Palette block copied verbatim from Wh1t3Rose/Unraid-Themes
+   "Unraid-Blue-Beta".
+
+   Everything below the palette is the part that has to be REWRITTEN:
+   unRAID's DOM (#header, #menu, table.tablesorter, div#displaybox,
+   .nav-item, .template, ...) does not exist in MOS. MOS is a Vuetify 3
+   SPA, so the same look is rebuilt on .v-app-bar / .v-navigation-drawer /
+   .v-card / .v-list-item / .v-data-table / .v-btn.
+   ===================================================================== */
+
+/******************************************************
+ * Theme Variables (unchanged from the unRAID theme)
+ ******************************************************/
+:root {
+  --custom-dashboard-tile-radius: 12px;
+  --custom-dashboard-widget-gap: 16px;
+
+  --custom-dashboard-tile-bg: rgba(38, 38, 38, 0.52);
+  --custom-dashboard-tile-border: rgba(255, 255, 255, 0.16);
+  --custom-dashboard-tile-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  --custom-dashboard-tile-blur: 20px;
+
+  --custom-table-cell-bg: rgba(38, 38, 38, 0.46);
+  --custom-table-header-bg: rgba(38, 38, 38, 0.66);
+  --custom-table-hover-bg: rgba(255, 255, 255, 0.10);
+
+  --custom-theme-accent: #60a5fa;
+  --custom-theme-accent-strong: #3b82f6;
+  --custom-theme-text: #3b82f6;
+  --custom-theme-icon: #3b82f6;
+  --custom-theme-icon-hover: #60a5fa;
+  --custom-theme-nav-line: #00c853;
+
+  /* MOS background image comes from the plugin assets folder */
+  --mos-theme-bg: url('/_plugins/custom-css/assets/bg.jpg');
+}
+
+/******************************************************
+ * Palette → Vuetify theme variables (RGB triplets!)
+ * #60a5fa = 132,204,22   #3b82f6 = 101,163,13
+ *
+ * Vuetify puts the theme class on many components, but some (e.g. .v-btn)
+ * inherit the vars straight from <html>, so the dark palette is declared on
+ * :root/html as well as on .v-theme--dark.
+ ******************************************************/
+:root,
+html,
+html.v-theme--dark,
+.v-theme--dark {
+  --v-theme-primary: 96, 165, 250;
+  --v-theme-secondary: 59, 130, 246;
+  --v-theme-background: 7, 21, 38;
+  --v-theme-surface: 38, 38, 38;
+  --v-theme-on-background: 229, 231, 235;
+  --v-theme-on-surface: 229, 231, 235;
+  --v-theme-surface-variant: 54, 54, 54;
+  --v-theme-info: 96, 165, 250;
+}
+
+html.v-theme--light,
+.v-theme--light {
+  --v-theme-primary: 59, 130, 246;
+  --v-theme-secondary: 96, 165, 250;
+}
+
+/******************************************************
+ * Background (same wallpaper, MOS asset path)
+ ******************************************************/
+html,
+body {
+  min-height: 100% !important;
+  background-color: #071526 !important;
+}
+
+body,
+.v-application {
+  background-image: var(--mos-theme-bg) !important;
+  background-size: cover !important;
+  background-position: center center !important;
+  background-repeat: no-repeat !important;
+  background-attachment: fixed !important;
+}
+
+.v-application .v-main,
+.v-application .v-main__wrap,
+.v-container,
+.v-sheet.v-app-bar,
+.v-toolbar {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+/******************************************************
+ * App bar  (was: #header, #header.image)
+ ******************************************************/
+.v-toolbar.v-app-bar {
+  box-shadow: none !important;
+  border-bottom: 1px solid var(--custom-dashboard-tile-border) !important;
+  background: rgba(7, 21, 38, 0.55) !important;
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+}
+
+.v-app-bar .v-toolbar-title,
+.v-app-bar .v-btn {
+  color: var(--custom-theme-icon) !important;
+}
+
+.v-app-bar .v-btn:hover {
+  color: var(--custom-theme-icon-hover) !important;
+}
+
+/******************************************************
+ * Navigation drawer  (was: #menu, .nav-item)
+ ******************************************************/
+.v-navigation-drawer {
+  background: rgba(7, 21, 38, 0.62) !important;
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  border-right: 1px solid var(--custom-dashboard-tile-border) !important;
+}
+
+.v-navigation-drawer .v-list-item {
+  border-left: 3px solid transparent;
+  border-radius: 0 8px 8px 0;
+  margin: 2px 8px 2px 0;
+  color: var(--custom-theme-text);
+}
+
+.v-navigation-drawer .v-list-item:hover {
+  background: var(--custom-table-hover-bg) !important;
+}
+
+.v-navigation-drawer .v-list-item--active {
+  border-left-color: var(--custom-theme-nav-line);
+  background: rgba(96, 165, 250, 0.10) !important;
+  color: var(--custom-theme-accent) !important;
+}
+
+/******************************************************
+ * Cards / dashboard tiles  (was: div#displaybox, .template)
+ ******************************************************/
+.v-card {
+  background: var(--custom-dashboard-tile-bg) !important;
+  border: 1px solid var(--custom-dashboard-tile-border) !important;
+  border-radius: var(--custom-dashboard-tile-radius) !important;
+  box-shadow: var(--custom-dashboard-tile-shadow) !important;
+  backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+  -webkit-backdrop-filter: blur(var(--custom-dashboard-tile-blur));
+}
+
+.v-card .v-card-title {
+  color: var(--custom-theme-accent) !important;
+}
+
+/******************************************************
+ * Tables  (was: table.tablesorter)
+ ******************************************************/
+.v-data-table,
+.v-table {
+  background: transparent !important;
+}
+
+.v-data-table .v-table__wrapper {
+  border-radius: var(--custom-dashboard-tile-radius);
+}
+
+.v-data-table thead th {
+  background: var(--custom-table-header-bg) !important;
+  color: var(--custom-theme-accent) !important;
+  text-transform: none !important;
+}
+
+.v-data-table tbody tr {
+  background: var(--custom-table-cell-bg);
+}
+
+.v-data-table tbody tr:hover {
+  background: var(--custom-table-hover-bg) !important;
+}
+
+.v-table__wrapper > table > tbody > tr > th,
+.v-table__wrapper > table > tbody > tr > td {
+  border-color: var(--custom-dashboard-tile-border) !important;
+}
+
+/******************************************************
+ * Buttons, tabs, inputs
+ ******************************************************/
+.v-btn.bg-primary,
+.v-btn--variant-flat.bg-primary {
+  box-shadow: 0 0 12px rgba(96, 165, 250, 0.35);
+}
+
+.v-btn--variant-outlined {
+  border-color: var(--custom-dashboard-tile-border) !important;
+}
+
+.v-tab {
+  color: var(--custom-theme-text) !important;
+  text-transform: none !important;
+}
+
+.v-tab--selected {
+  color: var(--custom-theme-accent) !important;
+}
+
+.v-tabs-slider,
+.v-tab .v-tabs__slider {
+  background: var(--custom-theme-nav-line) !important;
+}
+
+.v-field {
+  background: var(--custom-table-cell-bg) !important;
+}
+
+.v-field--variant-outlined .v-field__outline__start,
+.v-field--variant-outlined .v-field__outline__end,
+.v-field--variant-outlined .v-field__outline__notch {
+  border-color: var(--custom-dashboard-tile-border) !important;
+}
+
+/******************************************************
+ * Links, dividers, scrollbar (kept from the unRAID theme)
+ ******************************************************/
+a {
+  color: var(--custom-theme-accent-strong);
+}
+
+a:hover {
+  color: var(--custom-theme-accent);
+}
+
+.v-divider {
+  border-color: var(--custom-dashboard-tile-border) !important;
+  opacity: 1 !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(7, 21, 38, 0.5);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--custom-theme-accent-strong);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--custom-theme-accent);
+}
