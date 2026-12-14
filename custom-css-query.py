@@ -172,8 +172,10 @@ def ensure_webroot():
             d = os.path.join(WEB_DIR, entry)
             if os.path.isdir(s):
                 shutil.copytree(s, d, dirs_exist_ok=True)
+                os.chmod(d, 0o755)
             else:
                 shutil.copy2(s, d)
+                os.chmod(d, 0o644)
         return True
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -214,8 +216,12 @@ def sync_assets():
         os.makedirs(target, exist_ok=True)
         for name in files:
             src = os.path.join(root, name)
+            dst = os.path.join(target, name)
             try:
-                shutil.copy2(src, os.path.join(target, name))
+                shutil.copy2(src, dst)
+                # The flash folder is root-only (0700/0600); nginx runs as
+                # www-data and needs the mirrored copy to be world-readable.
+                os.chmod(dst, 0o644)
                 count += 1
             except OSError:
                 pass
