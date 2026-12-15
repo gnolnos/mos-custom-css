@@ -6,3 +6,4 @@ tests/site/
 *.deb.md5
 __pycache__/
 .DS_Store
+examples/themes/gallery/
