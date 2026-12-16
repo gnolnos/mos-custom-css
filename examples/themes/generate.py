@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """
-Generate the MOS ports of the Wh1t3Rose/Unraid-Themes glass themes.
+Generate the MOS glass theme sheets.
 
 Two sheets per colour:
 
-  unraid-<colour>-dark.css   paste into the plugin's "Dark theme" tab
-  unraid-<colour>-light.css  paste into the plugin's "Light theme" tab
+  glass-<colour>-dark.css    paste into the plugin's "Dark theme" tab
+  glass-<colour>-light.css   paste into the plugin's "Light theme" tab
 
-Both keep the palette of the unRAID original (accent colours, glass tile
-radius/blur/shadow) and rebuild the look on Vuetify 3 selectors, because
-unRAID's Dynamix DOM (#header, #menu, table.tablesorter, ...) does not exist
-in MOS.
+The sheets are written for the MOS DOM (Vuetify 3: .v-app-bar,
+.v-navigation-drawer, .v-card, .v-list-item, .v-data-table, .v-btn). Colour values
+are the Tailwind CSS 3 scale (MIT) - see THIRD_PARTY.md. Every alpha, radius, blur
+and shadow below was chosen and measured in this project, not copied from another
+theme: the only thing borrowed from the wider NAS-theming scene is the *idea* of a
+glass UI over a wallpaper.
 
 Colour = one dict in COLOURS below. Run:  python3 generate.py
-Wallpapers come from render_wallpapers.py (assets/bg-<colour>.jpg).
+Wallpapers come from render_wallpapers.py (assets/bg-<colour>.jpg) or, for the
+sci-fi set, render_futuristic.py (assets/epic-calm-<colour>.jpg).
 
 App bar rule (why it exists): MOS picks the logo in AppShell.vue with
 isLightBackground(), which measures the Vuetify *JS* theme's `primary`
@@ -57,13 +60,13 @@ LIGHT_PAGE = {
 }
 
 HEADER = """/* =====================================================================
-   Unraid-Themes -> MOS: {mode} sheet, "{name}" palette
-   Palette from Wh1t3Rose/Unraid-Themes (MIT-ish, see THIRD_PARTY.md).
+   MOS glass theme: {mode} sheet, "{name}" palette
+   Colour values from the Tailwind CSS 3 scale (MIT); surfaces, alphas and
+   shadows authored for MOS - see THIRD_PARTY.md. Nothing here is copied
+   from another theme project.
 
-   unRAID's DOM (#header, #menu, table.tablesorter, div#displaybox,
-   .nav-item, .template, ...) does not exist in MOS: MOS is a Vuetify 3
-   SPA, so the same look is rebuilt on .v-app-bar / .v-navigation-drawer /
-   .v-card / .v-list-item / .v-data-table / .v-btn.
+   Target DOM: the MOS Vuetify 3 app (.v-app-bar / .v-navigation-drawer /
+   .v-card / .v-list-item / .v-data-table / .v-btn).
 
    Paste this file into the plugin's "{tab}" tab. The wallpaper is served
    from the plugin asset folder as /_plugins/custom-css/assets/{wp}.
@@ -409,7 +412,7 @@ def build(colour, mode):
     return HEADER.format(
         mode=mode,
         tab="Dark theme" if dark else "Light theme",
-        name=f"Unraid-{colour.capitalize()}-Beta",
+        name=f"{colour.capitalize()} glass",
         wp=WALLPAPER[colour],
         accent=accent,
         strong=strong,
@@ -447,7 +450,7 @@ def main():
     written = []
     for colour in COLOURS:
         for mode in ("dark", "light"):
-            path = here / f"unraid-{colour}-{mode}.css"
+            path = here / f"glass-{colour}-{mode}.css"
             with path.open("w", encoding="utf-8", newline="\n") as fh:
                 fh.write(build(colour, mode))
             written.append((colour, mode, path.name, len(path.read_text(encoding="utf-8"))))

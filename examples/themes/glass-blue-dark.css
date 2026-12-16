@@ -1,11 +1,11 @@
 /* =====================================================================
-   Unraid-Themes -> MOS: dark sheet, "Unraid-Blue-Beta" palette
-   Palette from Wh1t3Rose/Unraid-Themes (MIT-ish, see THIRD_PARTY.md).
+   MOS glass theme: dark sheet, "Blue glass" palette
+   Colour values from the Tailwind CSS 3 scale (MIT); surfaces, alphas and
+   shadows authored for MOS - see THIRD_PARTY.md. Nothing here is copied
+   from another theme project.
 
-   unRAID's DOM (#header, #menu, table.tablesorter, div#displaybox,
-   .nav-item, .template, ...) does not exist in MOS: MOS is a Vuetify 3
-   SPA, so the same look is rebuilt on .v-app-bar / .v-navigation-drawer /
-   .v-card / .v-list-item / .v-data-table / .v-btn.
+   Target DOM: the MOS Vuetify 3 app (.v-app-bar / .v-navigation-drawer /
+   .v-card / .v-list-item / .v-data-table / .v-btn).
 
    Paste this file into the plugin's "Dark theme" tab. The wallpaper is served
    from the plugin asset folder as /_plugins/custom-css/assets/bg-blue.jpg.

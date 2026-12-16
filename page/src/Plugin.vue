@@ -26,10 +26,11 @@
         drive in <code>/boot/config/plugins/custom-css/</code> and re-rendered to the
         web root on every save and every boot.
         <div class="mt-2">
-          Need a starting point? Ported glass themes (red, purple, blue, green — a
-          dark and a light sheet for each) live in the repo under
-          <code>examples/themes/</code>, adapted from
-          <a href="https://github.com/Wh1t3Rose/Unraid-Themes" target="_blank" rel="noopener">Wh1t3Rose/Unraid-Themes</a>:
+          Need a starting point? Eight glass palettes (blue, green, red, purple,
+          orange, space, pink, yellow — a dark and a light sheet for each) live in the
+          repo under <code>examples/themes/</code>, generated for MOS (the
+          glass-over-wallpaper idea credited to
+          <a href="https://github.com/Wh1t3Rose/Unraid-Themes" target="_blank" rel="noopener">Wh1t3Rose/Unraid-Themes</a>):
           <a href="https://github.com/gnolnos/mos-custom-css/tree/main/examples/themes" target="_blank" rel="noopener">browse the samples</a>.
         </div>
       </v-card-text>
