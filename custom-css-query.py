@@ -46,6 +46,7 @@ SETTINGS = os.path.join(PLUGIN_ROOT, "settings.json")
 
 WEB_DIR = ROOT + "/var/www/mos-plugins/custom-css"
 ASSETS_DST = os.path.join(WEB_DIR, "assets")
+STATE = os.path.join(WEB_DIR, "state.js")
 INDEX = ROOT + "/var/www/index.html"
 
 BEGIN_MARK = "<!-- mos-custom-css:begin -->"
@@ -185,7 +186,12 @@ def ensure_webroot():
 # actions
 # --------------------------------------------------------------------------- #
 def render(settings):
-    """Render the three stylesheets into the web root."""
+    """Render the three stylesheets into the web root, plus the state flag.
+
+    state.js is what loader.js reads before injecting anything: it lets a page
+    that still holds a cached index.html with the loader tag notice that the
+    plugin has been switched off.
+    """
     os.makedirs(WEB_DIR, exist_ok=True)
     enabled = settings["enabled"]
     payload = {
@@ -195,6 +201,12 @@ def render(settings):
     }
     for name, css in payload.items():
         write_text(os.path.join(WEB_DIR, name), css.rstrip() + "\n")
+    write_text(
+        STATE,
+        "window.__MOS_CUSTOM_CSS_STATE__ = "
+        + json.dumps({"enabled": bool(enabled), "updated": int(time.time())})
+        + ";\n",
+    )
     return payload
 
 
@@ -229,8 +241,10 @@ def sync_assets():
 
 
 def _strip_block(html):
+    # Remove the injected block byte-exactly: BLOCK starts with "\n" and ends
+    # with "\n", so eating one newline on each side restores the original head.
     html = re.sub(
-        re.escape(BEGIN_MARK) + r".*?" + re.escape(END_MARK),
+        r"\n?" + re.escape(BEGIN_MARK) + r".*?" + re.escape(END_MARK) + r"\n?",
         "",
         html,
         flags=re.DOTALL,
@@ -240,8 +254,6 @@ def _strip_block(html):
         "",
         html,
     )
-    # collapse the blank lines the removed block leaves behind
-    html = re.sub(r"\n{2,}(?=</head>)", "\n", html)
     return html
 
 
@@ -316,6 +328,11 @@ def status():
         "assets_count": len(assets),
         "index": INDEX,
         "injected": injected,
+        "loader_state": {
+            "file": STATE,
+            "bytes": size_of(STATE),
+            "enabled": settings["enabled"],
+        },
         "settings_path": SETTINGS,
         "applied_at": time.strftime(
             "%Y-%m-%d %H:%M:%S", time.localtime(size_mtime(os.path.join(WEB_DIR, "style.css")))
@@ -348,7 +365,14 @@ def main(argv):
         settings = get_settings()
         render(settings)
         count = sync_assets()
-        injected = inject()
+        # Disabling must actually undo the injection: otherwise switching the
+        # plugin off leaves the <script> in index.html pointing at empty sheets
+        # and nothing on the page changes, which looks like a broken switch.
+        if settings["enabled"]:
+            injected = inject()
+        else:
+            uninject()
+            injected = False
         result = status()
         result.update(
             {
@@ -358,7 +382,8 @@ def main(argv):
             }
         )
         print(json.dumps(result, ensure_ascii=False))
-        return 0 if ready and injected else 1
+        ok = ready and (injected or not settings["enabled"])
+        return 0 if ok else 1
 
     if action == "sync-assets":
         count = sync_assets()

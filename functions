@@ -32,7 +32,9 @@ custom_css_extract_deb() {
   local dest="$1" deb
   [ -n "$dest" ] || return 1
   command -v dpkg-deb >/dev/null 2>&1 || return 1
-  deb="$(ls -1 "$PLUGIN_ROOT"/*/*.deb 2>/dev/null | head -n 1)"
+  # Newest version wins: after an upgrade both tag dirs stay on flash, and
+  # head -n 1 would resurrect the payload of the version we just replaced.
+  deb="$(ls -1 "$PLUGIN_ROOT"/*/*.deb 2>/dev/null | sort -V | tail -n 1)"
   [ -n "$deb" ] || return 1
   dpkg-deb -x "$deb" "$dest" >/dev/null 2>&1
 }

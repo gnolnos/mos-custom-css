@@ -60,6 +60,21 @@ cd mos-custom-css
 The switch in the header disables the plugin without losing the CSS; **Preview**
 applies the editor contents to the page you are on, without saving.
 
+### What "off" means (0.1.2)
+
+Switching the plugin off is a real undo, not just a blank sheet:
+
+- `apply` renders the three sheets empty **and** strips the loader `<script>`
+  out of `/var/www/index.html`, so nothing is left pointing at this plugin.
+- it also writes `state.js` (`{"enabled":false}`) next to the sheets, and
+  `loader.js` asks for that file *before* injecting anything. A browser still
+  holding a cached `index.html` with the tag therefore goes back to stock on
+  reload, and a node whose plugin is off never flashes the old theme.
+
+Before 0.1.2 the switch only wrote the empty sheets and left the tag in place —
+the page looked identical with the plugin "off", because the tag was still
+loading (empty) sheets and an old cached `index.html` kept its own copy.
+
 ### Which tab?
 
 - **Global** is always loaded. Use it for tweaks that must work in both modes
@@ -184,6 +199,7 @@ noticeable delay on every page load; 1920 px wide JPEG at `-q:v 5` lands around
 | Everything gone after a MOS update | Reboot (boot hook restores it), or `python3 /usr/bin/plugins/custom-css-query apply` |
 | Backend errors in the page | `python3 /usr/bin/plugins/custom-css-query status`, and `journalctl -t "MOS Plugins: Custom CSS"` |
 | Stylesheet `404` | `/var/www/mos-plugins/custom-css/` is missing; the boot hook rebuilds it from the `.deb` |
+| Page still themed after switching the plugin **off** | Pre-0.1.2 behaviour: the tag stayed in `index.html`. Upgrade to 0.1.2 (or run `python3 /usr/bin/plugins/custom-css-query uninject`), then hard-reload |
 
 ## Development
 
@@ -208,6 +224,19 @@ MOS_CC_ROOT=/tmp/cc-test python3 custom-css-query.py status
 `tests/sandbox-test.sh` builds the `.deb` and runs the whole backend suite inside
 `/tmp/cc-test` (render, inject, idempotency, enable/disable, asset mirroring,
 self-heal from the `.deb`, uninject).
+
+Two focused checks for the enable/disable contract:
+
+```sh
+python3 tests/toggle-test.py          # apply(): on -> off -> on, byte-exact index.html
+python3 tests/loader-harness.py 8791 disabled   # then open http://127.0.0.1:8791/
+```
+
+`toggle-test.py` asserts the strong property that matters: after `enabled=false`
+the `index.html` in the sandbox is **byte-identical** to the upstream file, and
+re-enabling restores exactly one loader block. `loader-harness.py` serves a fake
+MOS page so `loader.js` can be exercised in a browser with `state.js` saying on
+or off — the case where a cached `index.html` still carries the tag.
 
 Release: tag `vX.Y.Z`; GitHub Actions builds the page, packs the `.deb`
 (`/var/www/mos-plugins/custom-css` + `/usr/bin/plugins/custom-css-query`) plus its
